@@ -2,6 +2,7 @@
 
 ## v0.1.0-beta.6 (unreleased)
 
+- The [workflow engine comparison](guides/when-to-use-sutra.md) now includes Restate, Inngest and Trigger.dev, with links to their hosting, SDK and license documentation. The existing comparison rows were rechecked.
 - The Go SDK worker now logs an error line when an activity panics, with the activity name, workflow ID, run ID, attempt and the stack. Before this, the log said nothing and only the short `Panic` message reached the server. The failure sent to the server stays short and has no stack.
 - Console copy buttons now report blocked clipboard access. If copying a new API key fails, the console selects the key and explains how to copy it manually.
 - Documentation now distinguishes metadata-only viewer keys and scoped custom roles from roles that can read full workflow data. No access rules changed.
