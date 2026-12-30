@@ -25,7 +25,7 @@ One row per workflow run. A run is one execution of a workflow ID.
 | `workflow_id` | text | Your workflow ID |
 | `workflow_type` | text | Name of the workflow function, for example `OrderWorkflow` |
 | `queue` | text | Queue saved for the run, including any build suffix from `BuildQueue` |
-| `status` | text | `QUEUED`, `RUNNING`, `COMPLETED`, `FAILED`, `CANCELED`, `TERMINATED` or `CONTINUED_AS_NEW` |
+| `status` | text | `QUEUED`, `RUNNING`, `COMPLETED`, `FAILED`, `CANCELED`, `TERMINATED`, `CONTINUED_AS_NEW` or `TIMED_OUT` |
 | `request_id` | text, optional | The start call's `request_id`. Used to make start calls safe to retry. |
 | `input` | bytea | The workflow input, as JSON bytes |
 | `result` | bytea | The output, once `COMPLETED` |

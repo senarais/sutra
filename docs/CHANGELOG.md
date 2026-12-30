@@ -2,6 +2,7 @@
 
 ## v0.1.0-beta.6 (unreleased)
 
+- Corrected the documentation for archived run statuses and events, orphan payload cleanup metrics, and workflow task lease expiry. No server behaviour changed.
 - Manual schedule triggers accept a request ID to avoid duplicate runs after a lost reply. The Go SDK supplies one per call; upgrade the server for retry safety.
 - Shared SDK replay tests now cover canceling earlier than the recorded history and version markers across a historical signal wait.
 - The console now shows one connection error for failed background requests and clears it when a request succeeds. Failed actions still show their own errors.

@@ -159,7 +159,7 @@ See [Health and supervision](../concepts/health-and-supervision.md).
 
 | Name | Type | Labels | Meaning |
 |---|---|---|---|
-| `sutra_payload_gc_objects_total` | counter | `result` | Objects handled by the cleanup job. `result` is `deleted`, `gone` or `changed` (among others). See [Payload cleanup](../concepts/payload-cleanup.md). |
+| `sutra_payload_gc_objects_total` | counter | `result` | Objects handled by the cleanup job. `result` is `deleted`, `gone` or `generation_changed` (among others). See [Payload cleanup](../concepts/payload-cleanup.md). |
 | `sutra_payload_gc_deleted_bytes_total` | counter | none | Bytes deleted by the cleanup job |
 | `sutra_payload_gc_orphans` | gauge | `kind`, `unit` | Orphan objects waiting for the grace period |
 | `sutra_payload_gc_last_pass_timestamp_seconds` | gauge | none | When the last pass finished (Unix time) |

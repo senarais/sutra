@@ -8,13 +8,13 @@ Each namespace has its own **retention**: how many days a closed run stays in Po
 
 When a run is older than that, the **archiver** does three things:
 
-1. Writes the run to Google Cloud Storage (GCS) as a gzip JSON file. It contains the run, its steps and its signals. Big payloads are included in full.
+1. Writes the run to Google Cloud Storage (GCS) as a gzip JSON file. It contains the run, its steps, its signals and any recorded events. Big payloads are included in full.
 2. Records where the file went in a table called `archived_runs`.
 3. Deletes the run from Postgres in the same transaction as the index insert. After that commit, Sutra publishes a queryable Parquet copy from the JSON archive.
 
 So Postgres stays small, and nothing is lost. The old runs are still in GCS.
 
-Open runs are never archived. Only **closed** runs (`COMPLETED`, `FAILED`, `CANCELED`, `TERMINATED`, `CONTINUED_AS_NEW`) are moved.
+Open runs are never archived. Only **closed** runs (`COMPLETED`, `FAILED`, `CANCELED`, `TERMINATED`, `CONTINUED_AS_NEW`, `TIMED_OUT`) are moved.
 
 ## How to use it
 
@@ -61,11 +61,12 @@ gcloud storage cat gs://YOUR_BUCKET/archive/billing/2026-08-01/invoice-2026-08-0
   | gunzip | jq '{status: .run.status, result: .run.result, steps: (.steps | length)}'
 ```
 
-The JSON has three keys:
+The JSON has these keys:
 
 - `run`: the same fields as a run in the API (status, input, result, error, tags).
 - `steps`: every step, with payloads already resolved (no GCS links).
 - `signals`: every signal, with its payload.
+- `events`: recorded run events, omitted when there are none.
 
 ### Query closed workflows using SQL
 
@@ -145,7 +146,7 @@ If `SUTRA_GCS_BUCKET` is empty (dev only), there is nowhere to write. Closed run
 
 ### Bucket retention
 
-Big payloads go to GCS under `payloads/` (see [Payloads and GCS](payloads-and-gcs.md)). Keep these objects while any live database or restorable backup may reference them. Sutra does not currently collect orphaned objects. Archives hold resolved copies of every payload, so they do not depend on those files.
+Big payloads go to GCS under `payloads/` (see [Payloads and GCS](payloads-and-gcs.md)). Keep these objects while any live database or restorable backup may reference them. [Payload cleanup](payload-cleanup.md) can collect orphaned objects in `on` mode after its grace period and reference checks. Cleanup is off by default. Archives hold resolved copies of every payload, so they do not depend on those files.
 
 Apply the same archive retention to `analytics/v1/` and `archive/`. For example, delete both after about 365 days, or keep it longer if your rules need it.
 

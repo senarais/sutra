@@ -41,7 +41,7 @@ Local testing: the Docker setup runs `fake-gcs-server`. Tests set `STORAGE_EMULA
 | What happens | Result |
 |---|---|
 | Upload to GCS fails | The request fails with an error. Nothing is saved, so the call can be retried. |
-| Transaction fails after the upload | The file is left in the bucket. It is an orphan. Keep it until a reference-aware cleanup can account for live data and restorable backups. |
+| Transaction fails after the upload | The file is left in the bucket. It is an orphan. [Payload cleanup](payload-cleanup.md) can collect it in `on` mode after its grace period and reference checks for live data and restorable backups. Cleanup is off by default. |
 | Payload is over `SUTRA_PAYLOAD_MAX` | `413 PAYLOAD_TOO_LARGE`. Nothing is saved. |
 | A reference is found but no bucket is set | Reading fails with an error. Set `SUTRA_GCS_BUCKET` to the same bucket. |
 | The file is deleted by hand | Reading that payload fails. Do not delete files the database still points to. |
@@ -72,7 +72,7 @@ Sutra handles this in three parts.
 
 The same heartbeat covers replay, staging, and the completion response. Replay is bounded by `MaxWorkflowTaskTime` (default 1m), staging by `StageTimeout` (default 5m), and the final save by `WorkflowTaskCompletionTimeout` (default 2m). A lease loss or timeout stops the work. The server rejects an already-stale claim before GCS uploads and checks the lease again when saving, so only a current lease can commit.
 
-**Crash safety.** Staging writes no database rows. If a worker crashes after an upload, nothing points to that file. The [payload cleanup](payload-cleanup.md) deletes it after its grace period. The completion is still one transaction with a lease check. So it applies fully or not at all.
+**Crash safety.** Staging writes no database rows. If a worker crashes after an upload, nothing points to that file. When cleanup is in `on` mode, the [payload cleanup](payload-cleanup.md) job can delete it after its grace period and reference checks. Cleanup is off by default. The completion is still one transaction with a lease check. So it applies fully or not at all.
 
 The server also checks each staged ref. A ref is accepted only if:
 

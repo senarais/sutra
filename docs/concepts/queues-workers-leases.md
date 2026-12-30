@@ -87,7 +87,7 @@ Freeze a worker and watch its late result being refused:
 
 The **reaper** is a background loop in every server. It runs every `SUTRA_REAPER_INTERVAL` (1 second by default). It finds tasks whose lease has run out, which means the worker died or stalled:
 
-- **Workflow task:** queued again for another worker. It counts as a failed attempt, so the next try waits with backoff.
+- **Workflow task:** queued again for another worker. It counts as a failed attempt and is ready immediately. Backoff applies when a worker reports a workflow task failure, not when its lease expires.
 - **Activity task:** counts as a failed attempt, with type `HeartbeatTimeout` or `StartToCloseTimeout`. The retry policy decides what happens next.
 
 When many leases expire at once (for example, a crashed worker held 600 tasks), the reaper handles 8 runs at a time. Tasks of the same run are still handled one after another.

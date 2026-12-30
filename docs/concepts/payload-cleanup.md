@@ -46,7 +46,7 @@ Four pieces:
    - it sets `deleting_at` (a **fence**). While the fence is set, a new reference to that object fails with SQLSTATE `SU001`: the write is refused (it is not retried, because after the delete the object is gone). No normal code path can hit this: an orphan has no reference anywhere to copy.
    - it deletes the object only if the GCS generation is still the one it saw.
 
-Results are counted as `deleted`, `gone` (already missing) or `changed` (the generation was different, so the object was kept). If a delete fails, the fence is released and the next pass tries again.
+Results are counted as `deleted`, `gone` (already missing) or `generation_changed` (the generation was different, so the object was kept). If a delete fails, the fence is released and the next pass tries again.
 
 Only one replica runs the job at a time (a Postgres advisory lock).
 
@@ -119,7 +119,7 @@ Every place that writes, reads or deletes a big payload. Use it to check a chang
 
 | Metric | What it shows |
 |---|---|
-| `sutra_payload_gc_objects_total{result}` | Objects handled, by result (`deleted`, `gone`, `changed`, `orphan_confirmed`, `candidate_referenced`, `barrier_timeout`) |
+| `sutra_payload_gc_objects_total{result}` | Objects handled, by result (`deleted`, `gone`, `generation_changed`, `orphan_confirmed`, `candidate_referenced`, `barrier_timeout`) |
 | `sutra_payload_gc_deleted_bytes_total` | Bytes deleted |
 | `sutra_payload_gc_orphans{kind, unit}` | Orphans waiting, by kind and unit |
 | `sutra_payload_gc_last_pass_timestamp_seconds` | When the last pass finished |
